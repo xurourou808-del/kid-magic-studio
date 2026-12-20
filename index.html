@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>✨ 小主角魔法画室 · 拍照语音变大片</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFF9ED;
+      --bg-warm: #FFF0D4;
+      --ink: #231942;
+      --ink-soft: #5E548E;
+      --card-bg: #FFFFFF;
+      --gold: #FFB703;
+      --gold-deep: #FB8500;
+      --coral: #FF5964;
+      --coral-soft: #FFE5E7;
+      --mint: #2EC4B6;
+      --mint-soft: #E0FAF7;
+      --sky: #4EA8DE;
+      --lavender: #9F86C0;
+      --border-w: 3px;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --shadow-toy: 0 6px 0 var(--ink);
+      --shadow-toy-sm: 0 4px 0 var(--ink);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 183, 3, 0.18) 0%, transparent 26%),
+        radial-gradient(circle at 88% 12%, rgba(255, 89, 100, 0.14) 0%, transparent 24%),
+        radial-gradient(circle at 82% 85%, rgba(46, 196, 182, 0.16) 0%, transparent 28%),
+        radial-gradient(#E8D8B9 1.4px, transparent 1.4px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .display-font {
+      font-family: "ZCOOL KuaiLe", "Fredoka", "Hiragino Maru Gothic ProN", "PingFang SC", cursive, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 249, 237, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--ink);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--gold);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      transform: rotate(-5deg);
+    }
+
+    .brand-title {
+      font-size: 22px;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toy-btn {
+      appearance: none;
+      border: var(--border-w) solid var(--ink);
+      border-radius: 16px;
+      background: var(--card-bg);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 9px 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-toy-sm);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .toy-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .toy-btn.gold { background: var(--gold); }
+    .toy-btn.coral { background: var(--coral); color: #FFF; }
+    .toy-btn.mint { background: var(--mint); color: #FFF; }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #F59E0B;
+      display: inline-block;
+    }
+    .status-dot.ready { background: #10B981; }
+
+    /* 主体双栏响应式布局 */
+    .workspace {
+      max-width: 1260px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    @media (min-width: 960px) {
+      .workspace {
+        grid-template-columns: 450px 1fr;
+        align-items: start;
+      }
+    }
+
+    .toy-card {
+      background: var(--card-bg);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-toy);
+      padding: 18px;
+      position: relative;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2.5px solid var(--ink);
+      display: inline-grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* 电脑端扫码连接卡片 */
+    .qr-banner {
+      background: linear-gradient(135deg, #FFF3B0 0%, #FFE5EC 100%);
+      display: none;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .qr-banner { display: flex; }
+    }
+
+    .qr-box {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+      background: #FFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-info h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .qr-info p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .url-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.85);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      word-break: break-all;
+      cursor: pointer;
+    }
+
+    /* 第一步：拍小主角 */
+    .photo-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-cream);
+      border: 2.5px dashed #C7B8EA;
+      border-radius: 20px;
+      padding: 12px;
+    }
+
+    .polaroid {
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+      background: #FFF;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 4px 0 var(--ink);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      transform: rotate(-3deg);
+      position: relative;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .polaroid-empty {
+      font-size: 38px;
+      text-align: center;
+    }
+
+    .photo-controls {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .photo-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-btn-row .toy-btn {
+      flex: 1;
+      min-width: 105px;
+      padding: 10px 10px;
+      font-size: 14px;
+    }
+
+    .kids-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+    .kids-strip::-webkit-scrollbar { display: none; }
+
+    .kid-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      opacity: 0.68;
+      transition: transform 0.15s, opacity 0.15s;
+      background: #FFF;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .kid-avatar.active {
+      opacity: 1;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 3px var(--gold);
+    }
+    .kid-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 第二步：画风卡片 */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .style-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: var(--bg-cream);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .style-card.active {
+      background: #FFE699;
+      box-shadow: 0 4px 0 var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .style-emoji { font-size: 24px; }
+    .style-name { font-weight: 900; font-size: 14px; }
+    .style-sub { font-size: 11px; color: var(--ink-soft); }
+
+    /* 第三步：大麦克风与愿望输入 */
+    .mic-button {
+      width: 100%;
+      padding: 16px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #FF6B75 0%, #FF4757 100%);
+      color: #FFF;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 6px 0 var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.1s, box-shadow 0.1s;
+      margin-bottom: 12px;
+    }
+
+    .mic-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .mic-button.recording {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      animation: pulseGlow 1.1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      to { box-shadow: 0 5px 0 var(--ink), 0 0 0 12px rgba(16, 185, 129, 0); }
+    }
+
+    .wave-bars {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+    .mic-button.recording .wave-bars { display: inline-flex; }
+
+    .wave-bars span {
+      width: 4px;
+      height: 8px;
+      background: #FFF;
+      border-radius: 3px;
+      animation: bounceBar 0.5s infinite ease-in-out alternate;
+    }
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.1s; }
+
+    @keyframes bounceBar {
+      from { height: 6px; }
+      to { height: 20px; }
+    }
+
+    .wish-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFFDF8;
+      resize: vertical;
+      outline: none;
+    }
+    .wish-textarea:focus {
+      background: #FFF;
+      box-shadow: 0 0 0 3px rgba(255, 183, 3, 0.35);
+    }
+
+    .stickers-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin: 10px 0 6px;
+    }
+
+    .stickers-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sticker-chip {
+      background: var(--bg-warm);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .sticker-chip:hover, .sticker-chip:active {
+      background: #FFE082;
+      transform: scale(1.03);
+    }
+
+    /* 第四步：魔法生成大按钮 */
+    .cast-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 17px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(135deg, #FFD166 0%, #FFB703 55%, #FB8500 100%);
+      color: var(--ink);
+      font-size: 21px;
+      font-weight: 900;
+      box-shadow: 0 7px 0 var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .cast-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .cast-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 右侧/下方：魔法大画框展厅 */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .magic-frame {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7E6 100%);
+      padding: 20px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .live-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--mint-soft);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .route-pill {
+      background: #FEF08A;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .artwork-viewport {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 580px;
+      margin: 0 auto;
+      background: #FAF3E3;
+      border: 3.5px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 28px rgba(35, 25, 66, 0.06);
+    }
+
+    .artwork-viewport img.main-art {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #1E1B4B;
+      animation: popReveal 0.45s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    @keyframes popReveal {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .stage-placeholder {
+      text-align: center;
+      padding: 28px;
+      max-width: 390px;
+    }
+
+    .stage-placeholder .big-wand {
+      font-size: 64px;
+      display: inline-block;
+      animation: floatWand 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floatWand {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-10px) rotate(8deg); }
+    }
+
+    .live-kid-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFF;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 10px 16px;
+      box-shadow: 0 4px 0 var(--ink);
+      margin-bottom: 14px;
+    }
+    .live-kid-preview img {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--ink);
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(35, 25, 66, 0.84);
+      backdrop-filter: blur(6px);
+      color: #FFF;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+    }
+    .loading-overlay.show { display: flex; }
+
+    .spinner-wand {
+      font-size: 58px;
+      animation: spinBounce 1.4s infinite ease-in-out;
+      margin-bottom: 12px;
+    }
+    @keyframes spinBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.22) rotate(180deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    /* Prompt 增强透视抽屉（直观展示评测增强效果） */
+    .prompt-inspector {
+      margin-top: 14px;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: #FFFDF7;
+      overflow: hidden;
+    }
+
+    .prompt-inspector summary {
+      padding: 11px 15px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--bg-warm);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .prompt-inspector summary::-webkit-details-marker { display: none; }
+
+    .prompt-compare {
+      padding: 12px 15px;
+      font-size: 13px;
+      line-height: 1.55;
+      display: grid;
+      gap: 8px;
+    }
+
+    .compare-row {
+      background: #FFF;
+      border: 2px solid #E5DCCB;
+      border-radius: 12px;
+      padding: 8px 11px;
+    }
+    .compare-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      background: #FFE699;
+      border: 1.5px solid var(--ink);
+    }
+
+    .art-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* 历史魔法相册 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 12px;
+    }
+
+    .gallery-item {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FFF;
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .gallery-item:hover { transform: translateY(-3px); }
+
+    .gallery-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #1E1B4B;
+    }
+
+    .gallery-caption {
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 接口配置弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 25, 66, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-cream);
+      border: 3.5px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 0 10px 0 var(--ink);
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .provider-block {
+      background: #FFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .provider-block h4 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .provider-tip {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin: 0 0 10px;
+      line-height: 1.45;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      margin-bottom: 6px;
+      background: #FFFDF9;
+    }
+
+    .badge-rec {
+      background: #D1FAE5;
+      color: #065F46;
+      border: 1.5px solid #065F46;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-ip {
+      background: #FCE7F3;
+      color: #9D174D;
+      border: 1.5px solid #9D174D;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🪄</div>
+      <div>
+        <h1 class="brand-title display-font">小主角魔法画室</h1>
+        <div class="brand-sub">拍张照 · 说句话 · 变进动画世界</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="toy-btn" id="openQrModalBtn" title="手机扫码连接">📱 手机扫码</button>
+      <button class="toy-btn gold" id="openConfigBtn">
+        <span class="status-dot" id="apiStatusDot"></span>
+        <span id="apiStatusText">接口配置</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧：四步玩具操控台 -->
+    <section class="control-stack">
+
+      <!-- 电脑端常驻扫码提示卡 -->
+      <div class="toy-card qr-banner" id="desktopQrCard">
+        <div class="qr-box">
+          <img id="desktopQrImg" src="/api/qr" alt="手机扫码二维码" />
+        </div>
+        <div class="qr-info">
+          <h3 class="display-font">📱 手机扫码变“无线魔法棒”</h3>
+          <p>用手机相机扫一扫，直接给宝贝拍照 + 开口许愿，电脑大屏和手机会实时同步出图！</p>
+          <span class="url-pill" id="tunnelUrlText" title="点击复制链接">正在获取手机加密链接...</span>
+        </div>
+      </div>
+
+      <!-- 第 1 步：拍小主角 -->
+      <div class="toy-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">1</span> 拍下今天的小主角</h2>
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:700;" id="photoStatusHint">支持保留穿搭与笑容</span>
+        </div>
+
+        <div class="photo-stage">
+          <div class="polaroid" id="currentPolaroid">
+            <div class="polaroid-empty" id="polaroidEmpty">🧒</div>
+            <img id="polaroidImg" src="" alt="小主角照片" style="display:none;" />
+          </div>
+          <div class="photo-controls">
+            <div style="font-size:13px;font-weight:700;line-height:1.4;">
+              拍一张宝贝的正面照，AI 会把宝贝变成同款动画主角！
+            </div>
+            <div class="photo-btn-row">
+              <button class="toy-btn coral" id="snapCameraBtn">📷 拍照</button>
+              <button class="toy-btn" id="pickAlbumBtn">🖼️ 选相册</button>
+            </div>
+            <!-- 隐藏原生相机与相册 input -->
+            <input type="file" id="cameraInput" accept="image/*" capture="user" style="display:none;" />
+            <input type="file" id="albumInput" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+
+        <!-- 常用小主角头像条 -->
+        <div class="kids-strip" id="savedKidsStrip"></div>
+      </div>
+
+      <!-- 第 2 步：选魔法画风 -->
+      <div class="toy-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">2</span> 挑一个魔法画风</h2>
+        </div>
+        <div class="style-grid" id="styleGrid">
+          <div class="style-card active" data-style="pixar_3d">
+            <span class="style-emoji">🎬</span>
+            <div>
+              <div class="style-name">3D 动画大片</div>
+              <div class="style-sub">皮克斯电影质感</div>
+            </div>
+          </div>
+          <div class="style-card" data-style="storybook">
+            <span class="style-emoji">📖</span>
+            <div>
+              <div class="style-name">童话水彩绘本</div>
+              <div class="style-sub">温柔手绘故事书</div>
+            </div>
+          </div>
+          <div class="style-card" data-style="hero_comic">
+            <span class="style-emoji">🦸</span>
+            <div>
+              <div class="style-name">超级英雄海报</div>
+              <div class="style-sub">炫酷漫威动画感</div>
+            </div>
+          </div>
+          <div class="style-card" data-style="ghibli">
+            <span class="style-emoji">🌸</span>
+            <div>
+              <div class="style-name">奇幻宫崎骏风</div>
+              <div class="style-sub">治愈蓝天绿草地</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 3 步：语音说出愿望 -->
+      <div class="toy-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">3</span> 说出你的奇思妙想</h2>
+          <span style="font-size:12px;color:var(--mint);font-weight:800;">自动过滤口误</span>
+        </div>
+
+        <button class="mic-button" id="micBtn" type="button">
+          <span id="micIcon">🎙️</span>
+          <span id="micLabel">点一下，对着手机说出愿望</span>
+          <span class="wave-bars"><span></span><span></span><span></span><span></span></span>
+        </button>
+
+        <textarea
+          id="wishInput"
+          class="wish-textarea"
+          placeholder="例如：我要和艾莎公主在冰雪城堡吃超大草莓冰淇淋！（也可以直接点上面麦克风说）"
+        ></textarea>
+
+        <div class="stickers-label">💡 宝贝不知道说啥？点贴纸试试：</div>
+        <div class="stickers-wrap" id="stickersWrap">
+          <span class="sticker-chip">❄️ 和艾莎公主在冰雪城堡吃草莓冰淇淋</span>
+          <span class="sticker-chip">🕸️ 和蜘蛛侠一起骑着霸王龙飞上彩虹</span>
+          <span class="sticker-chip">🦾 穿上钢铁侠战甲在太空滑滑梯</span>
+          <span class="sticker-chip">🦊 和玲娜贝儿、朱迪警官开森林蛋糕派对</span>
+          <span class="sticker-chip">🐾 和汪汪队阿奇一起开消防车救小猫</span>
+          <span class="sticker-chip">🦄 骑着长翅膀的独角兽在云朵上摘星星</span>
+        </div>
+
+        <button class="cast-btn display-font" id="castMagicBtn" type="button">
+          <span>✨ 咔嚓！变出魔法画作</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- 右侧：大屏实时魔法画框 + 作品相册 -->
+    <section class="stage-panel">
+      <div class="toy-card magic-frame" id="resultSection">
+        <div class="live-banner">
+          <span id="liveStatusText">✨ 等待小主角拍照或说出愿望...</span>
+          <span class="route-pill" id="routeBadgePill" style="display:none;"></span>
+        </div>
+
+        <div class="artwork-viewport" id="artworkViewport">
+          <!-- 默认空状态 / 实时同步状态 -->
+          <div class="stage-placeholder" id="stagePlaceholder">
+            <div id="liveKidBox" style="display:none;">
+              <div class="live-kid-preview">
+                <img id="liveKidThumb" src="" alt="小主角" />
+                <div style="text-align:left;">
+                  <div style="font-weight:900;font-size:15px;">小主角已准备就绪！</div>
+                  <div style="font-size:12px;color:var(--ink-soft);" id="liveSpeechPreview">快说出想和谁一起玩吧~</div>
+                </div>
+              </div>
+            </div>
+            <div class="big-wand">🪄</div>
+            <h3 class="display-font" style="font-size:24px;margin:10px 0 8px;">奇妙画布准备就绪</h3>
+            <p style="font-size:14px;color:var(--ink-soft);line-height:1.6;margin:0;">
+              拍下宝贝照片，再说出一句天马行空的愿望，<br/>AI 会自动清洗口误、保留宝贝特征，画出专属动画大片！
+            </p>
+          </div>
+
+          <img id="mainArtImg" class="main-art" src="" alt="魔法画作" style="display:none;" />
+
+          <!-- 魔法生成中遮罩 -->
+          <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner-wand">🪄</div>
+            <div class="display-font" style="font-size:24px;margin-bottom:8px;" id="loadingTitle">正在施展绘画魔法...</div>
+            <div style="font-size:14px;opacity:0.9;max-width:360px;line-height:1.5;" id="loadingSub">
+              AI 正在识别宝贝穿搭特征并调配颜料，大约需要 8~18 秒
+            </div>
+          </div>
+        </div>
+
+        <!-- 下载与提示词增强对比 -->
+        <div class="art-actions" id="artActions" style="display:none;">
+          <a id="downloadArtBtn" class="toy-btn mint" href="#" download="小主角魔法画作.jpg">💾 保存高清大图</a>
+          <button class="toy-btn" id="openConfigFromDemoBtn" style="display:none;">⚙️ 填入生图 Key 解锁真图</button>
+        </div>
+
+        <details class="prompt-inspector" id="promptInspector" style="display:none;">
+          <summary>
+            <span>🔍 看看 AI 怎么加强了宝贝的提示词（Prompt 增强透视）</span>
+            <span>▾</span>
+          </summary>
+          <div class="prompt-compare">
+            <div class="compare-row">
+              <span class="compare-tag">🗣️ 宝贝原话</span>
+              <span id="insRawWish">-</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-tag" style="background:#BBF7D0;">🧹 口误清洗后</span>
+              <span id="insCleanWish">-</span>
+            </div>
+            <div class="compare-row">
+              <span class="compare-tag" style="background:#FBCFE8;">🚀 增强生图咒语</span>
+              <span id="insEnhancedPrompt" style="color:var(--ink-soft);">-</span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 历史魔法相册 -->
+      <div class="toy-card">
+        <div class="step-header">
+          <h2 class="step-title">🖼️ 宝贝的魔法作品墙</h2>
+          <span style="font-size:12px;color:var(--ink-soft);font-weight:700;" id="galleryCount">0 幅作品</span>
+        </div>
+        <div class="gallery-grid" id="galleryGrid">
+          <div style="grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:13px;padding:16px 0;">
+            还没有作品哦，快和宝贝一起变出第一幅画吧！
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 手机扫码弹窗（小屏/手动点开看二维码） -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-box" style="max-width:380px;text-align:center;">
+      <h3 class="display-font" style="font-size:22px;margin:0 0 8px;">📱 手机扫码连魔法棒</h3>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 14px;">
+        用 iPhone / 安卓相机直接扫码打开，支持加密调用摄像头与麦克风
+      </p>
+      <div style="width:210px;height:210px;margin:0 auto 12px;border:3px solid var(--ink);border-radius:20px;padding:10px;background:#FFF;">
+        <img id="modalQrImg" src="/api/qr" alt="扫码二维码" style="width:100%;height:100%;object-fit:contain;" />
+      </div>
+      <div class="url-pill" id="modalTunnelUrl" style="margin-bottom:16px;">加载中...</div>
+      <div>
+        <button class="toy-btn gold" onclick="document.getElementById('qrModal').classList.remove('open')">知道啦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 生图接口配置弹窗 -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="display-font" style="font-size:22px;margin:0;">⚙️ 生图通道配置</h3>
+        <button class="toy-btn" onclick="document.getElementById('configModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 0 14px;">
+        <b>好消息：</b>看图提取宝贝穿搭发型 + 语音识别 + Prompt 智能增强已利用你本机环境<b>免费自动打通</b>！<br/>
+        下面任选<b>任意 1 个</b>生图 Key 填进去即可画出真图（同时填豆包/OpenAI + Grok 时，遇到漫威/迪士尼角色会自动切 Grok 突破限制）：
+      </p>
+
+      <div style="margin-bottom:12px;">
+        <label style="font-size:13px;font-weight:900;display:block;margin-bottom:5px;">路由策略：</label>
+        <select id="cfgPreferredProvider" class="field-select">
+          <option value="auto">🤖 智能自动路由（推荐：漫威/迪士尼自动切 Grok，其余优先高画质主通道）</option>
+          <option value="doubao">🇨🇳 优先用 火山豆包 Seedream（国内免梯子 · 支持照片融合）</option>
+          <option value="grok">🦸 优先用 xAI Grok（漫威/迪士尼完全无限制）</option>
+          <option value="siliconflow">🆓 优先用 硅基流动 Kolors（国内免梯子 · 免费生图模型）</option>
+          <option value="openai">🎨 优先用 OpenAI (gpt-image-1 / gpt-image-2)</option>
+          <option value="gemini">🍌 优先用 Google Gemini (付费版 Nano Banana)</option>
+        </select>
+      </div>
+
+      <div class="provider-block">
+        <h4>
+          <span>🇨🇳 火山方舟 · 豆包 Seedream</span>
+          <span class="badge-rec">国内免梯子 · 支持照片融合</span>
+        </h4>
+        <p class="provider-tip">在火山引擎「火山方舟控制台 → API Key 管理」创建，新号送免费额度，直接支持把宝贝照片融进动画场景。</p>
+        <input id="cfgDoubaoKey" class="field-input" type="password" placeholder="填入火山方舟 ARK API Key" />
+        <input id="cfgDoubaoModel" class="field-input" type="text" value="doubao-seedream-4-0-250828" placeholder="模型名称（默认 doubao-seedream-4-0-250828）" />
+      </div>
+
+      <div class="provider-block">
+        <h4>
+          <span>🦸 xAI · Grok API</span>
+          <span class="badge-ip">迪士尼 / 漫威无版权拦截</span>
+        </h4>
+        <p class="provider-tip">在 console.x.ai 获取 API Key（需开梯子）。艾莎公主、蜘蛛侠、钢铁侠全部直接放行不报错！</p>
+        <input id="cfgGrokKey" class="field-input" type="password" placeholder="填入 xai-... 开头的 Grok API Key" />
+        <input id="cfgGrokModel" class="field-input" type="text" value="grok-imagine-image-2.0" placeholder="默认 grok-imagine-image-2.0" />
+      </div>
+
+      <div class="provider-block">
+        <h4>
+          <span>🆓 硅基流动 SiliconFlow</span>
+          <span class="badge-rec">国内免梯子 · 有永久免费模型</span>
+        </h4>
+        <p class="provider-tip">在 cloud.siliconflow.cn 手机号登录建个 Key，默认的 <code>Kwai-Kolors/Kolors</code> 生图模型完全免费！</p>
+        <input id="cfgSiliconKey" class="field-input" type="password" placeholder="填入 sk-... 开头的硅基流动 Key" />
+        <input id="cfgSiliconModel" class="field-input" type="text" value="Kwai-Kolors/Kolors" />
+      </div>
+
+      <div class="provider-block">
+        <h4>
+          <span>🎨 OpenAI 或兼容中转接口</span>
+        </h4>
+        <p class="provider-tip">支持官方 Key（需梯子）或国内中转地址，支持 <code>gpt-image-1</code> / <code>gpt-image-2</code> 照片融合。</p>
+        <input id="cfgOpenaiKey" class="field-input" type="password" placeholder="填入 sk-... 开头的 OpenAI Key" />
+        <input id="cfgOpenaiBase" class="field-input" type="text" value="https://api.openai.com/v1" placeholder="接口地址 Base URL" />
+        <input id="cfgOpenaiModel" class="field-input" type="text" value="gpt-image-1" placeholder="模型名：gpt-image-1 或 gpt-image-2" />
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+        <button class="toy-btn" onclick="document.getElementById('configModal').classList.remove('open')">取消</button>
+        <button class="toy-btn gold" id="saveConfigBtn">💾 保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const state = {
+      photoId: "",
+      photoUrl: "",
+      styleKey: "pixar_3d",
+      isGenerating: false,
+      isRecording: false,
+      lastRenderedItemId: "",
+      tunnelUrl: "",
+      hasBackend: null, // 自动探测：本地双端同屏后端 vs GitHub Pages 纯网页直跑模式
+    };
+
+    // ===== 纯网页独立运行引擎（让 GitHub Pages https 绿锁链接无需开电脑也能在手机上直接玩！） =====
+    const LS_KIDS = "magic_studio_kids_v1";
+    const LS_GALLERY = "magic_studio_gallery_v1";
+    const LS_CFG = "magic_studio_cfg_v1";
+
+    const JS_STYLES = {
+      pixar_3d: { name: "3D 动画大片", zh: "皮克斯/迪士尼 3D 动画电影质感，圆润可爱，温暖电影光影", en: "Pixar and Disney 3D animated feature film style, cute expressive proportions, warm golden cinematic lighting, vibrant colors, joyful magical atmosphere" },
+      storybook: { name: "童话水彩绘本", zh: "获奖儿童插画绘本质感，温柔手绘水彩与彩铅笔触", en: "Award-winning children's picture book illustration, soft watercolor wash and warm colored-pencil textures, dreamy fairy-tale charm" },
+      hero_comic: { name: "超级英雄海报", zh: "明快炫酷的动画英雄海报风，充满活力与魔法光效", en: "Vibrant animated superhero movie poster style, dynamic heroic composition, colorful glowing energy sparkles, kid-friendly" },
+      ghibli: { name: "奇幻宫崎骏风", zh: "蓝天白云绿草地的治愈系手绘动画电影质感", en: "Studio Ghibli hand-painted anime film aesthetic, lush gouache clouds and greenery, warm summer sunlight" },
+    };
+
+    const JS_IP_MAP = {
+      "艾莎": { en: "Queen Elsa from Frozen (platinum blonde braid, sparkling ice-blue gown)", ip: true },
+      "爱莎": { en: "Queen Elsa from Frozen (platinum blonde braid, sparkling ice-blue gown)", ip: true },
+      "安娜": { en: "Princess Anna from Frozen", ip: true },
+      "雪宝": { en: "Olaf the cheerful snowman", ip: true },
+      "米奇": { en: "Mickey Mouse", ip: true },
+      "米老鼠": { en: "Mickey Mouse", ip: true },
+      "玲娜贝儿": { en: "LinaBell fluffy pastel pink fox with purple orchid hairpin", ip: true },
+      "星黛露": { en: "StellaLou pastel lavender bunny", ip: true },
+      "草莓熊": { en: "Lotso fluffy pink teddy bear", ip: true },
+      "朱迪": { en: "Judy Hopps bunny officer from Zootopia", ip: true },
+      "美人鱼": { en: "Princess Ariel the Little Mermaid", ip: true },
+      "巴斯光年": { en: "Buzz Lightyear space ranger", ip: true },
+      "闪电麦昆": { en: "Lightning McQueen red race car", ip: true },
+      "蜘蛛侠": { en: "Spider-Man in iconic red and blue web suit", ip: true },
+      "钢铁侠": { en: "Iron Man in metallic red and gold armor", ip: true },
+      "美国队长": { en: "Captain America with star shield", ip: true },
+      "绿巨人": { en: "friendly cheerful Hulk", ip: true },
+      "奥特曼": { en: "Ultraman silver and red light hero", ip: true },
+      "汪汪队": { en: "PAW Patrol rescue puppies", ip: true },
+      "阿奇": { en: "Chase police puppy from PAW Patrol", ip: true },
+      "皮卡丘": { en: "Pikachu adorable yellow electric creature", ip: true },
+    };
+
+    function jsEnhancePrompt(rawText, styleKey, hasPhoto) {
+      let text = (rawText || "").trim()
+        .replace(/^(嗯+|啊+|那个+|就是+|我想+|我要画一个|帮我画)+[，,、。…\s]*/g, "")
+        .replace(/[^，,。！？!?\s]{1,14}[，,、…\s]*(?:不对不对|不对|不是不是|不是|说错了)[，,、…\s]*(?:我要|要|换成|是)?/g, "")
+        .replace(/(?:不要|别画)[^，,。！？!?\s]{1,10}[，,、。…\s]*/g, "")
+        .replace(/杀死|砍死/g, "打败").replace(/僵尸/g, "呆萌小木偶").replace(/恐怖|吓人/g, "滑稽有趣")
+        .trim() || "在彩虹城堡开心地冒险";
+
+      const matched = [];
+      for (const [cn, info] of Object.entries(JS_IP_MAP)) {
+        if (text.includes(cn)) matched.push({ cn, ...info });
+      }
+      const st = JS_STYLES[styleKey] || JS_STYLES.pixar_3d;
+      const safeScene = text.replace(/打怪兽|打坏蛋|打架/g, "施展绚丽的彩虹魔法能量开心冒险");
+      const zhHero = hasPhoto
+        ? `以参考照片中的小朋友作为画面正中心的小主角，转化为${st.name}形象，精准保留宝贝的发型刘海、灿烂笑容与衣服颜色特征`
+        : "一个可爱的 4 岁中国小朋友作为主角，笑容灿烂灵动";
+      const enHero = hasPhoto
+        ? "Adorable 4-year-old Chinese child protagonist matching the reference photo's hairstyle, joyful smile, and outfit colors"
+        : "Adorable 4-year-old Chinese child protagonist with a bright joyful smile";
+      const enChars = matched.length ? " side-by-side with " + matched.map((m) => m.en).join(", ") + "," : "";
+
+      return {
+        raw_wish: rawText,
+        clean_wish: text,
+        style_name: st.name,
+        has_strict_ip: matched.length > 0,
+        detected_ips: matched.map((m) => m.cn),
+        zh_prompt: `${st.zh}。画面主体：${zhHero}，正在实现小朋友的愿望：「${safeScene}」。互动自然亲密、色彩饱满明亮、构图完整，杰作级儿童插画质感。`,
+        direct_en_prompt: `${st.en}. ${enHero},${enChars} happily experiencing: "${safeScene}". Warm golden magical lighting, joyful expressive faces, rich imaginative details, clean anatomy.`,
+      };
+    }
+
+    function makeClientDemoSvgDataUrl(enhanced, photoDataUrl) {
+      const wish = (enhanced.clean_wish || "奇妙魔法愿望").slice(0, 24);
+      const ips = (enhanced.detected_ips || []).join(" · ") || "原创童话冒险";
+      const p1 = (enhanced.zh_prompt || "").slice(0, 44);
+      const p2 = (enhanced.zh_prompt || "").slice(44, 88) + "...";
+      const photoPart = photoDataUrl
+        ? `<clipPath id="kc"><circle cx="512" cy="385" r="190"/></clipPath>
+           <circle cx="512" cy="385" r="206" fill="none" stroke="#FFD166" stroke-width="14" stroke-dasharray="22 14"/>
+           <image href="${photoDataUrl}" x="322" y="195" width="380" height="380" preserveAspectRatio="xMidYMid slice" clip-path="url(#kc)"/>`
+        : `<circle cx="512" cy="385" r="175" fill="#FFF3D6" stroke="#FFD166" stroke-width="12"/>
+           <text x="512" y="415" font-size="115" text-anchor="middle">🧒</text>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="52%" stop-color="#4338CA"/><stop offset="100%" stop-color="#EC4899"/></linearGradient></defs>
+        <rect width="1024" height="1024" rx="48" fill="url(#g)"/>
+        <rect x="260" y="60" width="504" height="58" rx="29" fill="rgba(255,255,255,0.18)"/>
+        <text x="512" y="98" fill="#FEF08A" font-size="27" font-weight="bold" text-anchor="middle" font-family="PingFang SC,sans-serif">✨ 魔法预演卡 · ${enhanced.style_name} ✨</text>
+        ${photoPart}
+        <rect x="80" y="645" width="864" height="300" rx="36" fill="rgba(255,255,255,0.95)"/>
+        <text x="512" y="712" fill="#1E1B4B" font-size="38" font-weight="bold" text-anchor="middle" font-family="PingFang SC,sans-serif">“${wish}”</text>
+        <text x="512" y="762" fill="#EC4899" font-size="24" font-weight="bold" text-anchor="middle" font-family="PingFang SC,sans-serif">同框伙伴识别：${ips}</text>
+        <text x="512" y="814" fill="#475569" font-size="20" text-anchor="middle" font-family="PingFang SC,sans-serif">AI 增强咒语：${p1}</text>
+        <text x="512" y="846" fill="#475569" font-size="20" text-anchor="middle" font-family="PingFang SC,sans-serif">${p2}</text>
+        <rect x="172" y="878" width="680" height="46" rx="23" fill="#FEF3C7"/>
+        <text x="512" y="908" fill="#B45309" font-size="20" font-weight="bold" text-anchor="middle" font-family="PingFang SC,sans-serif">💡 点右上角「接口配置」填入任意生图 Key 即可正式画出大片</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    async function clientDirectGenerate(wish, styleKey, photoUrl) {
+      const cfg = JSON.parse(localStorage.getItem(LS_CFG) || "{}");
+      const enhanced = jsEnhancePrompt(wish, styleKey, !!photoUrl);
+      const ready = [];
+      if (cfg.siliconflow_api_key) ready.push("siliconflow");
+      if (cfg.grok_api_key) ready.push("grok");
+      if (cfg.openai_api_key) ready.push("openai");
+      if (cfg.doubao_api_key) ready.push("doubao");
+
+      let imageUrl = "";
+      let routeBadge = "";
+      let isDemo = false;
+
+      if (!ready.length) {
+        imageUrl = makeClientDemoSvgDataUrl(enhanced, photoUrl);
+        routeBadge = "魔法预演模式 (拍照+语音+咒语已跑通，待填生图 Key)";
+        isDemo = true;
+      } else {
+        const order = [];
+        const pref = cfg.preferred_provider || "auto";
+        if (pref !== "auto" && ready.includes(pref)) order.push(pref);
+        if (enhanced.has_strict_ip && ready.includes("grok") && !order.includes("grok")) order.unshift("grok");
+        for (const p of ready) if (!order.includes(p)) order.push(p);
+
+        let lastErr = null;
+        for (const p of order) {
+          try {
+            if (p === "siliconflow") {
+              const r = await fetch("https://api.siliconflow.cn/v1/images/generations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.siliconflow_api_key}` },
+                body: JSON.stringify({ model: cfg.siliconflow_model || "Kwai-Kolors/Kolors", prompt: enhanced.zh_prompt, image_size: "1024x1024" }),
+              });
+              const d = await r.json();
+              const u = d?.images?.[0]?.url || d?.data?.[0]?.url;
+              if (!u) throw new Error(JSON.stringify(d).slice(0, 140));
+              imageUrl = u;
+              routeBadge = `硅基流动 (${cfg.siliconflow_model || "Kolors"})`;
+              break;
+            }
+            if (p === "grok") {
+              const body = { model: cfg.grok_model || "grok-imagine-image-2.0", prompt: enhanced.direct_en_prompt };
+              if (photoUrl && photoUrl.startsWith("data:")) body.image_url = photoUrl;
+              const r = await fetch("https://api.x.ai/v1/images/generations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.grok_api_key}` },
+                body: JSON.stringify(body),
+              });
+              const d = await r.json();
+              const u = d?.data?.[0]?.url || (d?.data?.[0]?.b64_json ? `data:image/jpeg;base64,${d.data[0].b64_json}` : "");
+              if (!u) throw new Error(JSON.stringify(d).slice(0, 140));
+              imageUrl = u;
+              routeBadge = `🛡️ Grok (${cfg.grok_model || "grok-imagine-image-2.0"})`;
+              break;
+            }
+            if (p === "openai") {
+              const base = (cfg.openai_base_url || "https://api.openai.com/v1").replace(/\/$/, "");
+              const r = await fetch(`${base}/images/generations`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.openai_api_key}` },
+                body: JSON.stringify({ model: cfg.openai_image_model || "gpt-image-1", prompt: enhanced.direct_en_prompt, size: "1024x1024" }),
+              });
+              const d = await r.json();
+              const u = d?.data?.[0]?.url || (d?.data?.[0]?.b64_json ? `data:image/png;base64,${d.data[0].b64_json}` : "");
+              if (!u) throw new Error(JSON.stringify(d).slice(0, 140));
+              imageUrl = u;
+              routeBadge = `OpenAI (${cfg.openai_image_model || "gpt-image-1"})`;
+              break;
+            }
+            if (p === "doubao") {
+              const body = { model: cfg.doubao_model || "doubao-seedream-4-0-250828", prompt: enhanced.zh_prompt, size: "1024x1024" };
+              if (photoUrl && photoUrl.startsWith("data:")) body.image = photoUrl;
+              const r = await fetch("https://ark.cn-beijing.volces.com/api/v3/images/generations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.doubao_api_key}` },
+                body: JSON.stringify(body),
+              });
+              const d = await r.json();
+              const u = d?.data?.[0]?.url || (d?.data?.[0]?.b64_json ? `data:image/jpeg;base64,${d.data[0].b64_json}` : "");
+              if (!u) throw new Error(JSON.stringify(d).slice(0, 140));
+              imageUrl = u;
+              routeBadge = "豆包 Seedream";
+              break;
+            }
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (!imageUrl) throw lastErr || new Error("生图调用失败，如果是豆包跨域限制请双击本地「启动魔法画室.command」运行");
+      }
+
+      const item = {
+        id: "loc_" + Date.now(),
+        image_url: imageUrl,
+        photo_url: photoUrl,
+        raw_wish: wish,
+        clean_wish: enhanced.clean_wish,
+        style_name: enhanced.style_name,
+        zh_prompt: enhanced.zh_prompt,
+        route_badge: routeBadge,
+        is_demo: isDemo,
+      };
+      const gal = JSON.parse(localStorage.getItem(LS_GALLERY) || "[]");
+      gal.unshift(item);
+      try { localStorage.setItem(LS_GALLERY, JSON.stringify(gal.slice(0, 12))); } catch (_) {}
+      return item;
+    }
+
+    function showToast(msg, ms = 2600) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    // 简易彩色纸屑庆祝特效
+    function burstConfetti() {
+      const colors = ["#FFB703", "#FF5964", "#2EC4B6", "#4EA8DE", "#A855F7"];
+      for (let i = 0; i < 36; i++) {
+        const dot = document.createElement("div");
+        const size = 8 + Math.random() * 8;
+        dot.style.cssText = `
+          position:fixed; left:${45 + (Math.random()-0.5)*30}vw; top:45vh;
+          width:${size}px; height:${size}px; background:${colors[i % colors.length]};
+          border-radius:${i % 2 ? '50%' : '3px'}; border:1.5px solid #231942;
+          pointer-events:none; z-index:300;
+          transition: transform 1.1s cubic-bezier(.16,.84,.44,1), opacity 1.1s ease;
+        `;
+        document.body.appendChild(dot);
+        requestAnimationFrame(() => {
+          const dx = (Math.random() - 0.5) * 80;
+          const dy = -25 - Math.random() * 45;
+          dot.style.transform = `translate(${dx}vw, ${dy}vh) rotate(${Math.random()*520}deg)`;
+          dot.style.opacity = "0";
+        });
+        setTimeout(() => dot.remove(), 1200);
+      }
+    }
+
+    // 手机拍照前端等比压缩到 860px JPEG，省流量秒上传
+    function compressImageFile(file, maxSide = 860) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.86));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoSelected(file) {
+      if (!file) return;
+      showToast("📸 正在装入小主角相框...");
+      try {
+        const dataUrl = await compressImageFile(file, 720);
+        if (state.hasBackend === false) {
+          const id = "kid_" + Date.now();
+          const kids = JSON.parse(localStorage.getItem(LS_KIDS) || "[]");
+          kids.unshift({ id, url: dataUrl, label: "宝贝" });
+          try { localStorage.setItem(LS_KIDS, JSON.stringify(kids.slice(0, 5))); } catch (_) {}
+          setSelectedPhoto(id, dataUrl);
+          renderSavedKids(kids.slice(0, 5));
+          document.getElementById("liveKidBox").style.display = "block";
+          document.getElementById("liveKidThumb").src = dataUrl;
+          document.getElementById("liveStatusText").textContent = "小主角照片已就位！快点麦克风说出魔法愿望吧 🎙️";
+          showToast("✨ 小主角照片拍好啦！快说出愿望吧");
+          return;
+        }
+        const res = await fetch("/api/upload-photo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data_url: dataUrl, label: "宝贝" }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "上传失败");
+        setSelectedPhoto(data.photo_id, data.photo_url);
+        renderSavedKids(data.saved_kids || []);
+        showToast("✨ 小主角照片拍好啦！快说出愿望吧");
+      } catch (err) {
+        showToast("照片读取失败：" + err.message);
+      }
+    }
+
+    function setSelectedPhoto(photoId, photoUrl) {
+      state.photoId = photoId || "";
+      state.photoUrl = photoUrl || "";
+      const img = document.getElementById("polaroidImg");
+      const empty = document.getElementById("polaroidEmpty");
+      if (state.photoUrl) {
+        img.src = state.photoUrl;
+        img.style.display = "block";
+        empty.style.display = "none";
+      } else {
+        img.style.display = "none";
+        empty.style.display = "block";
+      }
+      document.querySelectorAll(".kid-avatar").forEach((el) => {
+        el.classList.toggle("active", el.dataset.id === state.photoId);
+      });
+    }
+
+    function renderSavedKids(kids) {
+      const strip = document.getElementById("savedKidsStrip");
+      if (!kids || !kids.length) {
+        strip.innerHTML = "";
+        return;
+      }
+      let html = `<div class="kid-avatar ${!state.photoId ? 'active' : ''}" data-id="" data-url="" title="不带照片纯画">🌟</div>`;
+      for (const k of kids) {
+        const act = k.id === state.photoId ? "active" : "";
+        html += `<div class="kid-avatar ${act}" data-id="${k.id}" data-url="${k.url}" title="点选已拍头像"><img src="${k.url}" alt="头像"/></div>`;
+      }
+      strip.innerHTML = html;
+      strip.querySelectorAll(".kid-avatar").forEach((el) => {
+        el.onclick = async () => {
+          setSelectedPhoto(el.dataset.id, el.dataset.url);
+          await fetch("/api/select-photo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ photo_id: el.dataset.id }),
+          });
+        };
+      });
+    }
+
+    // 绑定拍照与相册按钮
+    document.getElementById("snapCameraBtn").onclick = () => document.getElementById("cameraInput").click();
+    document.getElementById("pickAlbumBtn").onclick = () => document.getElementById("albumInput").click();
+    document.getElementById("cameraInput").onchange = (e) => handlePhotoSelected(e.target.files[0]);
+    document.getElementById("albumInput").onchange = (e) => handlePhotoSelected(e.target.files[0]);
+
+    // 绑定画风切换
+    document.querySelectorAll(".style-card").forEach((card) => {
+      card.onclick = () => {
+        document.querySelectorAll(".style-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        state.styleKey = card.dataset.style;
+        fetch("/api/sync-live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ style_key: state.styleKey }),
+        });
+      };
+    });
+
+    // 绑定灵感贴纸
+    document.querySelectorAll(".sticker-chip").forEach((chip) => {
+      chip.onclick = () => {
+        const cleanText = chip.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim();
+        const input = document.getElementById("wishInput");
+        input.value = cleanText;
+        fetch("/api/sync-live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ raw_wish: cleanText, status_text: `已选愿望：“${cleanText}”` }),
+        });
+      };
+    });
+
+    // 语音识别（优先浏览器原生实时中文识别，不支持时自动降级录音上传后端 Gemini 听写）
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    function updateMicUI(recording, labelText) {
+      state.isRecording = recording;
+      const btn = document.getElementById("micBtn");
+      btn.classList.toggle("recording", recording);
+      document.getElementById("micIcon").textContent = recording ? "⏹️" : "🎙️";
+      document.getElementById("micLabel").textContent = labelText || (recording ? "正在听宝贝说… 说完再点一下" : "点一下，对着手机说出愿望");
+    }
+
+    document.getElementById("micBtn").onclick = async () => {
+      const wishInput = document.getElementById("wishInput");
+
+      if (state.isRecording) {
+        if (recognition) recognition.stop();
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+        updateMicUI(false);
+        return;
+      }
+
+      // 方案 A：iOS Safari / Chrome 原生实时中文语音识别（零延迟出字）
+      if (SpeechRec) {
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = "zh-CN";
+          recognition.interimResults = true;
+          recognition.continuous = true;
+          const prefix = wishInput.value ? wishInput.value + "，" : "";
+
+          recognition.onstart = () => {
+            updateMicUI(true, "正在听宝贝说… 说完再点一下");
+            fetch("/api/sync-live", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ stage: "listening", status_text: "🎙️ 正在倾听小朋友的魔法愿望..." }),
+            });
+          };
+
+          recognition.onresult = (event) => {
+            let transcript = "";
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+            }
+            wishInput.value = prefix + transcript;
+            fetch("/api/sync-live", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ raw_wish: wishInput.value, status_text: `🎙️ 正在听：“${wishInput.value}”` }),
+            });
+          };
+
+          recognition.onerror = (e) => {
+            updateMicUI(false);
+            if (e.error === "not-allowed") {
+              showToast("请允许浏览器使用麦克风权限哦");
+            }
+          };
+
+          recognition.onend = () => {
+            updateMicUI(false);
+          };
+
+          recognition.start();
+          return;
+        } catch (err) {
+          // 自动降级到录音上传
+        }
+      }
+
+      // 方案 B：录音上传后端 AI 听写兜底（适配微信内置浏览器等）
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("当前链接不是 https 加密链接，请扫右上角 https 二维码开启麦克风");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          updateMicUI(false, "正在识别宝贝刚才说的话...");
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            try {
+              const res = await fetch("/api/transcribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ audio_base64: reader.result, mime_type: blob.type }),
+              });
+              const data = await res.json();
+              if (data.ok && data.text) {
+                wishInput.value = (wishInput.value ? wishInput.value + "，" : "") + data.text;
+                showToast("🎙️ 识别成功！");
+              } else {
+                showToast(data.error || "没听清，再说一次吧");
+              }
+            } catch (e) {
+              showToast("语音转写失败：" + e.message);
+            } finally {
+              updateMicUI(false);
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        updateMicUI(true, "正在录音… 说完再点一下");
+      } catch (err) {
+        showToast("无法打开麦克风：" + err.message);
+      }
+    };
+
+    // 渲染一张生成结果到大画框
+    function displayArtItem(item, celebrate = false) {
+      if (!item) return;
+      state.lastRenderedItemId = item.id;
+
+      document.getElementById("stagePlaceholder").style.display = "none";
+      const artImg = document.getElementById("mainArtImg");
+      artImg.src = item.image_url;
+      artImg.style.display = "block";
+
+      const routePill = document.getElementById("routeBadgePill");
+      if (item.route_badge) {
+        routePill.textContent = item.route_badge;
+        routePill.style.display = "inline-block";
+      }
+
+      document.getElementById("artActions").style.display = "flex";
+      const dlBtn = document.getElementById("downloadArtBtn");
+      dlBtn.href = item.image_url;
+      dlBtn.download = `魔法画作_${item.clean_wish || item.id}.${item.image_url.endsWith('.svg') ? 'svg' : 'jpg'}`;
+
+      const demoCfgBtn = document.getElementById("openConfigFromDemoBtn");
+      demoCfgBtn.style.display = item.is_demo ? "inline-flex" : "none";
+      demoCfgBtn.onclick = () => document.getElementById("configModal").classList.add("open");
+
+      const inspector = document.getElementById("promptInspector");
+      inspector.style.display = "block";
+      document.getElementById("insRawWish").textContent = item.raw_wish || "-";
+      document.getElementById("insCleanWish").textContent = item.clean_wish || "-";
+      document.getElementById("insEnhancedPrompt").textContent = item.zh_prompt || "-";
+
+      if (celebrate) burstConfetti();
+    }
+
+    function renderGallery(items) {
+      const grid = document.getElementById("galleryGrid");
+      document.getElementById("galleryCount").textContent = `${items.length} 幅作品`;
+      if (!items.length) return;
+      grid.innerHTML = items.map((it) => `
+        <div class="gallery-item" data-id="${it.id}">
+          <img src="${it.image_url}" alt="${it.clean_wish}" loading="lazy" />
+          <div class="gallery-caption">${it.clean_wish || it.raw_wish}</div>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".gallery-item").forEach((el, idx) => {
+        el.onclick = () => {
+          displayArtItem(items[idx], false);
+          document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+        };
+      });
+    }
+
+    // 第 4 步：点击施展魔法
+    document.getElementById("castMagicBtn").onclick = async () => {
+      if (state.isGenerating) return;
+      if (state.isRecording) document.getElementById("micBtn").click();
+
+      const wish = document.getElementById("wishInput").value.trim();
+      if (!wish) {
+        showToast("🎙️ 先让宝贝说一句愿望，或者点一下上面的灵感贴纸吧！");
+        return;
+      }
+
+      state.isGenerating = true;
+      const castBtn = document.getElementById("castMagicBtn");
+      castBtn.disabled = true;
+      document.getElementById("loadingOverlay").classList.add("show");
+
+      // 手机小屏自动滚到画框看动画
+      if (window.innerWidth < 960) {
+        document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      try {
+        if (state.hasBackend === false) {
+          const item = await clientDirectGenerate(wish, state.styleKey, state.photoUrl);
+          displayArtItem(item, true);
+          document.getElementById("liveStatusText").textContent = `✨ 魔法完成！「${item.clean_wish}」诞生啦！`;
+          renderGallery(JSON.parse(localStorage.getItem(LS_GALLERY) || "[]"));
+        } else {
+          const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              wish,
+              style_key: state.styleKey,
+              photo_id: state.photoId,
+            }),
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            showToast("生图遇到问题：" + (data.error || "请检查接口配置"), 4200);
+          } else {
+            displayArtItem(data.item, true);
+            await pollState();
+          }
+        }
+      } catch (err) {
+        showToast("生图请求失败：" + err.message, 4200);
+      } finally {
+        state.isGenerating = false;
+        castBtn.disabled = false;
+        document.getElementById("loadingOverlay").classList.remove("show");
+      }
+    };
+
+    // 轮询同步（本地服务开启时双屏同步；在 GitHub Pages 静态线上链接打开时自动切纯网页独立引擎）
+    function syncStandaloneState() {
+      const pageUrl = window.location.href.split("#")[0];
+      if (state.tunnelUrl !== pageUrl) {
+        state.tunnelUrl = pageUrl;
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(pageUrl)}`;
+        document.getElementById("desktopQrImg").src = qrSrc;
+        document.getElementById("modalQrImg").src = qrSrc;
+        document.getElementById("tunnelUrlText").textContent = pageUrl;
+        document.getElementById("modalTunnelUrl").textContent = pageUrl;
+      }
+      const cfg = JSON.parse(localStorage.getItem(LS_CFG) || "{}");
+      const ready = ["doubao", "grok", "siliconflow", "openai"].filter((k) => cfg[k + "_api_key"]);
+      const dot = document.getElementById("apiStatusDot");
+      const txt = document.getElementById("apiStatusText");
+      if (ready.length) {
+        dot.classList.add("ready");
+        txt.textContent = `已接通 (${ready.join("+")})`;
+      } else {
+        dot.classList.remove("ready");
+        txt.textContent = "待配生图 Key";
+      }
+      renderSavedKids(JSON.parse(localStorage.getItem(LS_KIDS) || "[]"));
+      const gal = JSON.parse(localStorage.getItem(LS_GALLERY) || "[]");
+      renderGallery(gal);
+      if (!state.lastRenderedItemId && gal.length) displayArtItem(gal[0], false);
+    }
+
+    async function pollState() {
+      if (state.hasBackend === false) {
+        syncStandaloneState();
+        return;
+      }
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) throw new Error("no_backend");
+        const data = await res.json();
+        if (!data.ok) return;
+        state.hasBackend = true;
+
+        // 1. 更新扫码链接与二维码
+        const bestUrl = data.tunnel_url || data.lan_url;
+        if (bestUrl && bestUrl !== state.tunnelUrl) {
+          state.tunnelUrl = bestUrl;
+          const qrSrc = `/api/qr?url=${encodeURIComponent(bestUrl)}`;
+          document.getElementById("desktopQrImg").src = qrSrc;
+          document.getElementById("modalQrImg").src = qrSrc;
+          document.getElementById("tunnelUrlText").textContent = bestUrl;
+          document.getElementById("modalTunnelUrl").textContent = bestUrl;
+        }
+
+        // 2. 更新接口状态灯
+        const cs = data.config_status;
+        const dot = document.getElementById("apiStatusDot");
+        const txt = document.getElementById("apiStatusText");
+        if (cs.any_image_key_ready) {
+          dot.classList.add("ready");
+          txt.textContent = `已接通 (${cs.providers_ready.join("+")})`;
+        } else {
+          dot.classList.remove("ready");
+          txt.textContent = "待配生图 Key";
+        }
+
+        // 3. 同步小主角头像列表
+        if (!state.photoId && data.live.photo_id) {
+          setSelectedPhoto(data.live.photo_id, data.live.photo_url);
+        }
+        renderSavedKids(data.saved_kids || []);
+
+        // 4. 同步大屏实时状态
+        const live = data.live;
+        document.getElementById("liveStatusText").textContent = live.status_text || "✨ 准备就绪";
+
+        if (live.photo_url) {
+          document.getElementById("liveKidBox").style.display = "block";
+          document.getElementById("liveKidThumb").src = live.photo_url;
+        }
+        if (live.raw_wish) {
+          document.getElementById("liveSpeechPreview").textContent = `“${live.raw_wish}”`;
+        }
+
+        // 如果另一端（手机）正在生成，电脑大屏同步展示魔法加载动画
+        const overlay = document.getElementById("loadingOverlay");
+        if (live.stage === "enhancing" || live.stage === "generating") {
+          overlay.classList.add("show");
+          document.getElementById("loadingTitle").textContent =
+            live.stage === "enhancing" ? "🪄 正在优化宝贝的魔法咒语..." : `🎨 正在绘制「${live.clean_wish || live.raw_wish}」`;
+        } else if (!state.isGenerating) {
+          overlay.classList.remove("show");
+        }
+
+        // 如果有新生成的作品，自动揭晓并撒花！
+        if (live.latest_item && live.latest_item.id !== state.lastRenderedItemId) {
+          const isFirstLoad = !state.lastRenderedItemId;
+          displayArtItem(live.latest_item, !isFirstLoad);
+        } else if (!state.lastRenderedItemId && data.gallery && data.gallery.length) {
+          displayArtItem(data.gallery[0], false);
+        }
+
+        renderGallery(data.gallery || []);
+
+        // 首次填充配置表单默认值
+        if (!pollState._cfgLoaded) {
+          pollState._cfgLoaded = true;
+          document.getElementById("cfgPreferredProvider").value = cs.preferred_provider || "auto";
+          document.getElementById("cfgDoubaoKey").placeholder = cs.masked.doubao_api_key ? `已配置 (${cs.masked.doubao_api_key})` : "填入火山方舟 ARK API Key";
+          document.getElementById("cfgGrokKey").placeholder = cs.masked.grok_api_key ? `已配置 (${cs.masked.grok_api_key})` : "填入 xai-... 开头的 Grok API Key";
+          document.getElementById("cfgSiliconKey").placeholder = cs.masked.siliconflow_api_key ? `已配置 (${cs.masked.siliconflow_api_key})` : "填入 sk-... 开头的硅基流动 Key";
+          document.getElementById("cfgOpenaiKey").placeholder = cs.masked.openai_api_key ? `已配置 (${cs.masked.openai_api_key})` : "填入 sk-... 开头的 OpenAI Key";
+          document.getElementById("cfgDoubaoModel").value = cs.models.doubao_model;
+          document.getElementById("cfgGrokModel").value = cs.models.grok_model;
+          document.getElementById("cfgSiliconModel").value = cs.models.siliconflow_model;
+          document.getElementById("cfgOpenaiBase").value = cs.models.openai_base_url;
+          document.getElementById("cfgOpenaiModel").value = cs.models.openai_image_model;
+        }
+      } catch (e) {
+        if (state.hasBackend === null) {
+          state.hasBackend = false;
+          syncStandaloneState();
+        }
+      }
+    }
+
+    // 弹窗与复制交互
+    document.getElementById("openQrModalBtn").onclick = () => document.getElementById("qrModal").classList.add("open");
+    document.getElementById("openConfigBtn").onclick = () => document.getElementById("configModal").classList.add("open");
+
+    ["tunnelUrlText", "modalTunnelUrl"].forEach((id) => {
+      document.getElementById(id).onclick = () => {
+        if (state.tunnelUrl) {
+          navigator.clipboard?.writeText(state.tunnelUrl);
+          showToast("📋 已复制手机访问链接！");
+        }
+      };
+    });
+
+    document.getElementById("saveConfigBtn").onclick = async () => {
+      const payload = {
+        preferred_provider: document.getElementById("cfgPreferredProvider").value,
+        doubao_api_key: document.getElementById("cfgDoubaoKey").value.trim(),
+        doubao_model: document.getElementById("cfgDoubaoModel").value.trim(),
+        grok_api_key: document.getElementById("cfgGrokKey").value.trim(),
+        grok_model: document.getElementById("cfgGrokModel").value.trim(),
+        siliconflow_api_key: document.getElementById("cfgSiliconKey").value.trim(),
+        siliconflow_model: document.getElementById("cfgSiliconModel").value.trim(),
+        openai_api_key: document.getElementById("cfgOpenaiKey").value.trim(),
+        openai_base_url: document.getElementById("cfgOpenaiBase").value.trim(),
+        openai_image_model: document.getElementById("cfgOpenaiModel").value.trim(),
+      };
+      if (state.hasBackend === false) {
+        const oldCfg = JSON.parse(localStorage.getItem(LS_CFG) || "{}");
+        for (const [k, v] of Object.entries(payload)) {
+          if (k.endsWith("_api_key") && !v) continue;
+          oldCfg[k] = v;
+        }
+        localStorage.setItem(LS_CFG, JSON.stringify(oldCfg));
+        document.getElementById("configModal").classList.remove("open");
+        syncStandaloneState();
+        showToast("✅ 接口配置已保存在当前浏览器！快去试试画一张吧");
+        return;
+      }
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        pollState._cfgLoaded = false;
+        ["cfgDoubaoKey", "cfgGrokKey", "cfgSiliconKey", "cfgOpenaiKey"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("configModal").classList.remove("open");
+        await pollState();
+        showToast("✅ 接口配置已保存！快去试试画一张吧");
+      }
+    };
+
+    pollState();
+    setInterval(pollState, 1600);
+  </script>
+</body>
+</html>
